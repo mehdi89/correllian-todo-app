@@ -1,0 +1,33 @@
+services:
+  backend:
+    build: ./backend
+    container_name: todo-backend
+    ports:
+      - "5100:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/todos.db
+    volumes:
+      - ./data:/app/data
+    networks:
+      - todo-network
+
+  frontend:
+    build: ./frontend
+    container_name: todo-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - REACT_APP_GRAPHQL_ENDPOINT=http://localhost:5100/graphql
+      - REACT_APP_WS_ENDPOINT=ws://localhost:5100/graphql
+    depends_on:
+      - backend
+    networks:
+      - todo-network
+
+networks:
+  todo-network:
+    driver: bridge
+
+volumes:
+  data:
